@@ -1,0 +1,38 @@
+name: withny-watchdog
+
+on:
+  schedule:
+    - cron: '0 */2 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: withny-watchdog
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Watch
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+          GH_REPO: pickhaverlogan04-blip/withny-record
+          RECORD_REPO: pickhaverlogan04-blip/withny-watchdog2
+          GH_REF: ${{ github.ref_name }}
+          GITHUB_WORKFLOW: withny-watchdog.yml
+          RECORD_WORKFLOW: record.yml
+          STREAMERS: ${{ vars.WITHNY_STREAMERS }}
+          WITHNY_COOKIES: ${{ secrets.WITHNY_COOKIES }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          POLL_SEC: '25'
+          JOB_MINUTES: '190'
+          AUTH_CHECK_EVERY: '24'
+        run: node watchdog.js
